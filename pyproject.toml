@@ -1,0 +1,9 @@
+[project]
+name = "gpu-humanoid-walk"
+version = "0.1.0"
+description = "GPU-parallel humanoid walking: thousands of MuJoCo MJX bipeds trained with PPO in JAX on an NVIDIA GPU"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

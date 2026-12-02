@@ -1,0 +1,2 @@
+WARNING Wed Dec  2 15:54:08 2026: Inertia matrix is too close to singular, or the effective-metric solve failed to converge, at DOF 17. Check model. Time = 0.0000.
+

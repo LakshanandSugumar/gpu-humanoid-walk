@@ -1,0 +1,11 @@
+# core (CPU). On an NVIDIA machine use scripts/setup_fedora.sh, which installs
+# jax[cuda12] and the MuJoCo Warp backend instead of the CPU wheels.
+jax>=0.7
+mujoco>=3.3
+mujoco-mjx>=3.3
+optax>=0.2
+numpy>=1.26
+imageio>=2.34
+imageio-ffmpeg>=0.5
+matplotlib>=3.8
+pytest>=8
