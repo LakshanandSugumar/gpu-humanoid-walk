@@ -81,7 +81,31 @@ On CPU, `python scripts/train.py --preset cpu-smoke` runs a two-minute end-to-en
 
 ## Results
 
-<!-- RESULTS -->
+### CPU sanity run (no GPU, 4 cores)
+
+Before handing it to the GPU, I trained a small version on CPU: 256 envs,
+8M env steps, about 55 minutes at ~2,500 env steps/s.
+
+![learning curves](media/cpu_8M_curves.png)
+
+| after 8M steps | |
+|---|---|
+| episode length | 89 steps (falls in under 2 s) at the start, full 1000 steps (20 s) by the end |
+| velocity tracking score | 0.22 at the start, 0.65 by the end |
+| walk forward at 0.6 m/s cmd | 6.5 m in 10 s, no falls |
+| walk forward at 1.0 m/s cmd | 10.4 m in 10 s, no falls |
+| stand still, sidestep 0.25 m/s | no falls (3 x 5 s each) |
+| turn while walking, walk backward | 2 falls in 3 x 5 s each: not learned yet at this budget |
+
+Video of the scripted command tour: [media/cpu_8M_tour.mp4](media/cpu_8M_tour.mp4).
+
+8M steps is about 4% of the default GPU run (200M steps). The GPU run is where
+turning, backward walking and push recovery are expected to come in.
+
+### GPU run (RTX laptop, Fedora)
+
+Fill in from `python scripts/bench.py` and `python scripts/train.py` on the G14.
+
 
 ## Design notes
 
