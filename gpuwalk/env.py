@@ -9,6 +9,7 @@ a gait clock, and outputs joint-position offsets around the standing pose.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -86,10 +87,21 @@ class State:
 
 
 class WalkEnv:
-    def __init__(self, cfg: EnvConfig = EnvConfig(), impl: str | None = None):
+    def __init__(self, cfg: EnvConfig = EnvConfig(), impl: str | None = None, num_envs: int = 1):
+        """``num_envs`` only matters for the Warp backend, which allocates one
+        contact buffer shared by all environments (8 slots per robot)."""
         self.cfg = cfg
+        self._make_data_kw = {"naconmax": 8 * num_envs} if impl == "warp" else {}
         self.mj_model = robot.load_model()
         self.model = mjx.put_model(self.mj_model, impl=impl)
+        if impl == "warp":
+            # 4 solver iterations is deliberate (same as the JAX backend, which
+            # caps silently); keep Warp's overflow warnings but drop this one.
+            from mujoco.mjx.third_party.mujoco_warp._src.types import OverflowType
+            o = self.model.opt
+            o = o.replace(_impl=o._impl.replace(
+                warn_overflow=int(OverflowType.ALL & ~OverflowType.ITERATIONS)))
+            self.model = self.model.replace(opt=o)
         self.impl = impl
         self.dt = robot.PHYS_DT * robot.N_SUBSTEPS
         self.q0 = jnp.asarray(robot.default_qpos(self.mj_model))
@@ -142,13 +154,19 @@ class WalkEnv:
         return obs
 
     # -------------------------------------------------------------- api
-    def reset(self, rng: jax.Array, forward: bool = True) -> State:
+    def reset(self, rng: jax.Array, forward: bool = True, template=None) -> State:
         """New episode. ``forward=False`` (used for auto-reset inside ``step``)
-        skips the kinematics pass; the next physics step recomputes it."""
+        skips the kinematics pass; the next physics step recomputes it.
+        ``template`` reuses an existing mjx.Data instead of allocating one,
+        which the Warp backend needs inside a jitted, vmapped step."""
         k_q, k_v, k_cmd, k_ph, k_obs, rng = jax.random.split(rng, 6)
         qpos = self.q0.at[7:].add(jax.random.uniform(k_q, (12,), minval=-0.05, maxval=0.05))
         qvel = jax.random.uniform(k_v, (self.mj_model.nv,), minval=-0.1, maxval=0.1)
-        data = mjx.make_data(self.mj_model, impl=self.impl)  # Warp needs the MjModel here
+        if template is None:
+            data = mjx.make_data(self.mj_model, impl=self.impl, **self._make_data_kw)  # Warp needs the MjModel
+        else:
+            data = template.replace(qacc_warmstart=jnp.zeros_like(template.qacc_warmstart),
+                                    time=jnp.zeros_like(template.time))
         data = data.replace(qpos=qpos, qvel=qvel, ctrl=qpos[7:])
         if forward:
             data = mjx.forward(self.model, data)
@@ -251,14 +269,19 @@ class WalkEnv:
             metrics=metrics,
         )
         # auto-reset finished environments, keeping this step's reward/done
-        fresh = self.reset(k_reset, forward=False)
+        fresh = self.reset(k_reset, forward=False, template=data)
         fresh = State(
             data=fresh.data, obs=fresh.obs, final_obs=obs, reward=reward,
             done=nxt.done, terminated=nxt.terminated, rng=fresh.rng, cmd=fresh.cmd,
             last_act=fresh.last_act, phase=fresh.phase, step=fresh.step,
             feet_pos=fresh.feet_pos, metrics=metrics,
         )
-        return jax.tree.map(lambda a, b: jnp.where(done, a, b), fresh, nxt)
+        # mjx.Data.where knows which Warp buffers are shared across envs (contacts)
+        # and must not be selected per env; everything else is a plain select.
+        data = nxt.data.where(done, fresh.data)
+        rest = jax.tree.map(lambda a, b: jnp.where(done, a, b),
+                            dataclasses.replace(fresh, data=None), dataclasses.replace(nxt, data=None))
+        return dataclasses.replace(rest, data=data)
 
 
 def batch(env: WalkEnv):

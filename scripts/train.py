@@ -56,7 +56,7 @@ def main():
         print("WARNING: no GPU visible to JAX; this will be slow. See README 'Fedora setup'.")
     env_over = {k: v for k, v in dict(push_vel=a.push_vel, push_interval_steps=a.push_interval).items()
                 if v is not None}
-    env = WalkEnv(EnvConfig(**env_over), impl=a.impl)
+    env = WalkEnv(EnvConfig(**env_over), impl=a.impl, num_envs=cfg.num_envs)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "config.json").write_text(json.dumps(
         dict(ppo=asdict(cfg), env=asdict(env.cfg), impl=a.impl, device=str(jax.devices()[0])), indent=2))

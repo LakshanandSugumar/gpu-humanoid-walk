@@ -31,12 +31,13 @@ def main():
     p.add_argument("--out", type=Path, default=Path("results/bench.json"))
     a = p.parse_args()
 
-    env = WalkEnv(impl=a.impl)
-    reset, step = batch(env)
     dev = str(jax.devices()[0])
     print(f"device: {dev}  impl: {a.impl}")
     rows = []
+    env = None
     for n in a.sizes:
+        env = WalkEnv(impl=a.impl, num_envs=n)
+        reset, step = batch(env)
         keys = jax.random.split(jax.random.PRNGKey(0), n)
         s = jax.jit(reset)(keys)
 
