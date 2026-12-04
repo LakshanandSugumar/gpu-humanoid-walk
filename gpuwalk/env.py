@@ -148,7 +148,7 @@ class WalkEnv:
         k_q, k_v, k_cmd, k_ph, k_obs, rng = jax.random.split(rng, 6)
         qpos = self.q0.at[7:].add(jax.random.uniform(k_q, (12,), minval=-0.05, maxval=0.05))
         qvel = jax.random.uniform(k_v, (self.mj_model.nv,), minval=-0.1, maxval=0.1)
-        data = mjx.make_data(self.model, impl=self.impl)
+        data = mjx.make_data(self.mj_model, impl=self.impl)  # Warp needs the MjModel here
         data = data.replace(qpos=qpos, qvel=qvel, ctrl=qpos[7:])
         if forward:
             data = mjx.forward(self.model, data)
