@@ -62,7 +62,7 @@ def main():
     @jax.jit
     def act_step(s, cmd):
         # overwrite the command (and its slot in the observation) every step
-        s = dataclasses.replace(s, cmd=cmd, obs=s.obs.at[42:45].set(cmd * jnp.array([2.0, 2.0, 0.25])))
+        s = dataclasses.replace(s, cmd=cmd, obs=s.obs.at[45:48].set(cmd * jnp.array([2.0, 2.0, 0.25])))
         return env.step(s, policy_mean(params, norm, s.obs))
 
     s = jax.jit(env.reset)(jax.random.PRNGKey(a.seed))

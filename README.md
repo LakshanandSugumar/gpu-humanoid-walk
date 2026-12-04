@@ -69,8 +69,7 @@ python scripts/play.py runs/<run>/policy_best.pkl --tour --video media/tour.mp4
 python scripts/play.py runs/<run>/policy_best.pkl --vx 0.8 --viewer
 ```
 
-Try `--impl warp` on `train.py` and `bench.py` to compare the MuJoCo Warp
-backend with the default JAX backend.
+`--impl warp` selects the MuJoCo Warp backend; it is not working yet (see Results).
 
 If the GPU runs out of memory, lower `--num-envs` (each env holds its own
 MuJoCo state; 4096 needs a few GB). On a laptop, plug in the charger and set
@@ -81,31 +80,51 @@ On CPU, `python scripts/train.py --preset cpu-smoke` runs a two-minute end-to-en
 
 ## Results
 
+### GPU run: ASUS ROG Zephyrus G14, RTX 4070 Laptop (8 GB), Fedora
+
+`--preset gpu-small`: 2,048 parallel robots, 100M env steps, **21 minutes**
+(about 87,000 env steps/s during training).
+
+![GPU learning curves](media/gpu_curves.png)
+
+Velocity tracking score went from 0.21 to 0.84 and plateaued after about 30M
+steps. Video of the scripted command tour (stand, walk, run, turn, sidestep,
+walk backward, stop): [media/gpu_tour.mp4](media/gpu_tour.mp4).
+
+Playback of the final policy (pushes off):
+
+| Command | Result | Falls |
+|---|---|---|
+| forward 1.0 m/s, 10 s | 0.92 m/s, 9.1 m | 0 |
+| backward 0.3 m/s, 10 s | -0.31 m/s, 3.1 m | 0 |
+| walk 0.5 m/s + turn 0.6 rad/s | 0.49 m/s, yaw 0.53-0.55 rad/s | 0 / 256 robots |
+| sidestep 0.25 m/s left / right | 0.23 m/s | 0 / 256 and 1 / 256 robots |
+| full 25 s command tour | 7.3 m covered | 0 |
+
+Simulation throughput (`scripts/bench.py`, JAX backend; one env step = 5
+physics steps = 20 ms of robot time):
+
+| Parallel robots | Env steps/s | Physics steps/s | x real time |
+|---|---|---|---|
+| 256 | 38,668 | 193,342 | 773 |
+| 1,024 | 99,205 | 496,027 | 1,984 |
+| 4,096 | 121,089 | 605,443 | 2,422 |
+| 8,192 | 107,975 | 539,877 | 2,160 |
+
+The MuJoCo Warp backend (`--impl warp`) does not run yet: the environment
+builds its state under `jax.vmap`, which the Warp path does not support in
+MJX 4.1.
+
 ### CPU sanity run (no GPU, 4 cores)
 
-Before handing it to the GPU, I trained a small version on CPU: 256 envs,
-8M env steps, about 55 minutes at ~2,500 env steps/s.
+256 envs, 8M env steps, about 55 minutes at ~2,500 env steps/s, roughly 35x
+slower than the laptop GPU.
 
-![learning curves](media/cpu_8M_curves.png)
+![CPU learning curves](media/cpu_8M_curves.png)
 
-| after 8M steps | |
-|---|---|
-| episode length | 89 steps (falls in under 2 s) at the start, full 1000 steps (20 s) by the end |
-| velocity tracking score | 0.22 at the start, 0.65 by the end |
-| walk forward at 0.6 m/s cmd | 6.5 m in 10 s, no falls |
-| walk forward at 1.0 m/s cmd | 10.4 m in 10 s, no falls |
-| stand still, sidestep 0.25 m/s | no falls (3 x 5 s each) |
-| turn while walking, walk backward | 2 falls in 3 x 5 s each: not learned yet at this budget |
-
-Video of the scripted command tour: [media/cpu_8M_tour.mp4](media/cpu_8M_tour.mp4).
-
-8M steps is about 4% of the default GPU run (200M steps). The GPU run is where
-turning, backward walking and push recovery are expected to come in.
-
-### GPU run (RTX laptop, Fedora)
-
-Fill in from `python scripts/bench.py` and `python scripts/train.py` on the G14.
-
+After 8M steps it walks forward (5.1 m in 10 s at a 0.6 m/s command, 8.3 m at
+1.0 m/s), turns, and finishes the 25 s tour without falling, but does not yet
+walk backward. The GPU run reaches that point within its first 3 minutes.
 
 ## Design notes
 
