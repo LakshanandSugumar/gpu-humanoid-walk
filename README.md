@@ -69,7 +69,9 @@ python scripts/play.py runs/<run>/policy_best.pkl --tour --video media/tour.mp4
 python scripts/play.py runs/<run>/policy_best.pkl --vx 0.8 --viewer
 ```
 
-`--impl warp` selects the MuJoCo Warp backend; it is not working yet (see Results).
+`--impl warp` selects the MuJoCo Warp backend (NVIDIA Warp kernels). On the G14 it is
+3-7x faster than the default JAX backend and trains the same policy in 8 minutes instead of 21;
+recommended on NVIDIA GPUs.
 
 If the GPU runs out of memory, lower `--num-envs` (each env holds its own
 MuJoCo state; training with 2,048 used about 7.5 of 8 GB on the G14,
@@ -112,9 +114,53 @@ physics steps = 20 ms of robot time):
 | 4,096 | 121,089 | 605,443 | 2,422 |
 | 8,192 | 107,975 | 539,877 | 2,160 |
 
-The MuJoCo Warp backend (`--impl warp`) does not run yet: the environment
-builds its state under `jax.vmap`, which the Warp path does not support in
-MJX 4.1.
+### JAX vs MuJoCo Warp backend (same GPU, fans at max)
+
+| Parallel robots | JAX env steps/s | Warp env steps/s | Warp speedup |
+|---|---|---|---|
+| 256 | 37,726 | 104,044 | 2.8x |
+| 1,024 | 97,709 | 321,287 | 3.3x |
+| 4,096 | 119,765 | 629,504 | 5.3x |
+| 8,192 | 104,988 | 699,469 | 6.7x |
+
+At 8,192 robots Warp simulates about 3.5 million physics steps per second, about
+14,000x real time. Getting it running needed two things: reset environments are
+merged with `mjx.Data.where` (Warp keeps one contact buffer shared by all robots,
+which must not be selected per robot), and that buffer is sized for 8 contacts
+per robot.
+
+### Four training runs
+
+| Run | Setup | Steps | Training time | Velocity tracking |
+|---|---|---|---|---|
+| 1 baseline | JAX, pushes up to 0.5 m/s every 5 s | 100M | 21.0 min | 0.84 |
+| 2 robust | JAX, pushes up to 1.0 m/s every 3 s | 300M | 54.4 min | 0.77 (under harder pushes) |
+| 3 second seed | as run 1, seed 1 | 100M | 20.3 min | 0.84 |
+| 4 Warp | as run 1, `--impl warp` | 100M | **7.8 min** | 0.84 |
+
+Runs 1 and 3 land on the same score, so the result repeats across seeds, and the
+Warp run learns the same policy quality 2.7x faster end to end. None of the
+run 2-4 policies fell in 8 playback tests of 10 s each (forward, backward,
+turning, sidestep, each with and without pushes).
+
+**Push recovery.** Share of robots that fell within 10 s while being kicked
+every 3 s (5 commands x 256 robots per cell):
+
+| Max push | Run 1 | Run 2 (robust) | Run 3 | Run 4 |
+|---|---|---|---|---|
+| 0.5 m/s | 0% | 0.1% | 1.7% | 1.6% |
+| 1.0 m/s | 27.3% | **1.3%** | 29.8% | 35.3% |
+| 1.5 m/s | 73.7% | **15.5%** | 74.5% | 79.6% |
+
+Training against harder pushes cut falls at 1.0 m/s from about 30% to about 1%,
+and still handles most 1.5 m/s kicks it never saw in training. Tour video of
+the robust policy: [media/gpu2_robust_tour.mp4](media/gpu2_robust_tour.mp4).
+Learning curves: [run 2](media/gpu2_robust_curves.png),
+[run 3](media/gpu3_seed1_curves.png), [run 4](media/gpu4_warp_curves.png).
+
+In run 2 the policy's exploration noise on the ankle-roll joints kept growing
+after about 50M steps and reward flattened, so the best checkpoint is from 214M
+steps. The trainer now caps the noise (`max_log_std`) for future long runs.
 
 ### CPU sanity run (no GPU, 4 cores)
 

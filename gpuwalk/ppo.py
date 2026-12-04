@@ -37,6 +37,7 @@ class PPOConfig:
     max_grad_norm: float = 1.0
     hidden: tuple = (512, 256, 128)
     init_log_std: float = -0.5
+    max_log_std: float = -0.35   # cap exploration noise (std ~0.7); without it ankle-roll noise drifted up in long runs
     seed: int = 0
 
 
@@ -178,7 +179,9 @@ def make_train(env: WalkEnv, cfg: PPOConfig):
                 params, opt_state = carry
                 (_, info), g = jax.value_and_grad(loss_fn, has_aux=True)(params, ts.norm, mb)
                 upd, opt_state = tx.update(g, opt_state, params)
-                return (optax.apply_updates(params, upd), opt_state), info
+                params = optax.apply_updates(params, upd)
+                params = {**params, "log_std": jnp.minimum(params["log_std"], cfg.max_log_std)}
+                return (params, opt_state), info
             (params, opt_state), info = jax.lax.scan(sgd, (params, opt_state), mbs)
             return (params, opt_state, rng), info
 
