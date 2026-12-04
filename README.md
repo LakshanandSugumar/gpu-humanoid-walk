@@ -72,7 +72,8 @@ python scripts/play.py runs/<run>/policy_best.pkl --vx 0.8 --viewer
 `--impl warp` selects the MuJoCo Warp backend; it is not working yet (see Results).
 
 If the GPU runs out of memory, lower `--num-envs` (each env holds its own
-MuJoCo state; 4096 needs a few GB). On a laptop, plug in the charger and set
+MuJoCo state; training with 2,048 used about 7.5 of 8 GB on the G14,
+desktop apps included). On a laptop, plug in the charger and set
 the performance profile (`asusctl profile -P Performance`): on battery the GPU
 is power-capped.
 
