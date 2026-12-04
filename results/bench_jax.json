@@ -1,0 +1,34 @@
+{
+  "device": "cuda:0",
+  "impl": "jax",
+  "rows": [
+    {
+      "num_envs": 256,
+      "env_steps_per_s": 38668.302986062015,
+      "physics_steps_per_s": 193341.51493031008,
+      "realtime_factor": 773.3660597212403,
+      "compile_s": 9.352982997894287
+    },
+    {
+      "num_envs": 1024,
+      "env_steps_per_s": 99205.38757495607,
+      "physics_steps_per_s": 496026.9378747803,
+      "realtime_factor": 1984.1077514991214,
+      "compile_s": 9.741537809371948
+    },
+    {
+      "num_envs": 4096,
+      "env_steps_per_s": 121088.66149702953,
+      "physics_steps_per_s": 605443.3074851476,
+      "realtime_factor": 2421.7732299405907,
+      "compile_s": 12.432133197784424
+    },
+    {
+      "num_envs": 8192,
+      "env_steps_per_s": 107975.43008550236,
+      "physics_steps_per_s": 539877.1504275118,
+      "realtime_factor": 2159.508601710047,
+      "compile_s": 16.754433155059814
+    }
+  ]
+}
