@@ -43,6 +43,19 @@ source .venv/bin/activate
 pip install -U pip
 pip install -U "jax[cuda12]" "mujoco-mjx[warp]" optax imageio imageio-ffmpeg matplotlib pytest
 
+# Some JAX ops (e.g. batched Cholesky) fail with "Error loading CUDA libraries"
+# unless the pip-installed NVIDIA libs are on LD_LIBRARY_PATH. Add them once.
+if ! grep -q "site-packages/nvidia" .venv/bin/activate; then
+  cat >> .venv/bin/activate <<'ACT'
+
+# CUDA libraries from the nvidia-* pip wheels
+LD_LIBRARY_PATH="$(find "$VIRTUAL_ENV"/lib/python3*/site-packages/nvidia -type d -name lib | paste -sd:)${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH
+ACT
+fi
+deactivate
+source .venv/bin/activate
+
 python - <<'PY'
 import jax, jax.numpy as jnp
 print("JAX", jax.__version__, "backend:", jax.default_backend(), jax.devices())
