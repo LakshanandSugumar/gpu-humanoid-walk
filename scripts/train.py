@@ -42,6 +42,8 @@ def main():
     p.add_argument("--impl", choices=["jax", "warp"], default="jax")
     p.add_argument("--out", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
     p.add_argument("--ckpt-every", type=int, default=50)
+    p.add_argument("--push-vel", type=float, help="max random pelvis kick, m/s (default 0.5)")
+    p.add_argument("--push-interval", type=int, help="control steps between kicks (default 250 = 5 s)")
     a = p.parse_args()
 
     cfg = PRESETS[a.preset]
@@ -52,7 +54,9 @@ def main():
     print(f"JAX {jax.__version__} devices: {jax.devices()}")
     if jax.default_backend() != "gpu":
         print("WARNING: no GPU visible to JAX; this will be slow. See README 'Fedora setup'.")
-    env = WalkEnv(EnvConfig(), impl=a.impl)
+    env_over = {k: v for k, v in dict(push_vel=a.push_vel, push_interval_steps=a.push_interval).items()
+                if v is not None}
+    env = WalkEnv(EnvConfig(**env_over), impl=a.impl)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "config.json").write_text(json.dumps(
         dict(ppo=asdict(cfg), env=asdict(env.cfg), impl=a.impl, device=str(jax.devices()[0])), indent=2))
