@@ -114,6 +114,34 @@ physics steps = 20 ms of robot time):
 | 4,096 | 121,089 | 605,443 | 2,422 |
 | 8,192 | 107,975 | 539,877 | 2,160 |
 
+### Push-recovery benchmark
+
+`scripts/push_bench.py` gives each robot one horizontal velocity kick on the pelvis
+after 2 s of standing or walking at 0.5 m/s, then watches for 4 s. It tests 8 directions
+x 10 kick sizes (0.25-3 m/s) with 32 robots per cell, 5,120 episodes per policy, and
+about 50 s per policy on the RTX 4070. No robot fell before its push. A policy "survives" a
+kick if the fall rate is at most 5 % for that kick and every smaller one.
+
+![Largest kick survived by direction](media/push_polar.png)
+
+| Policy | Training pushes | Standing: mean largest kick | Walking 0.5 m/s | Fall rate at 1.5 m/s (walking) |
+|---|---|---:|---:|---:|
+| standard (`gpu1`) | 0.5 m/s every 5 s | 0.84 m/s | 0.84 m/s | 65 % |
+| robust-push (`gpu2_robust`) | 1.0 m/s every 3 s | **1.59 m/s** | **1.66 m/s** | **1 %** |
+| latest Warp run | 0.5 m/s every 5 s | 0.75 m/s | 0.78 m/s | 57 % |
+
+- Training with stronger, more frequent pushes roughly **doubles** the kick the policy
+  can take, in every direction, with no loss in walking.
+- Pushes from behind (0 deg) are the easiest for every policy; side and diagonal-front
+  pushes are the weakest.
+- The two policies trained with the default pushes land within 0.1 m/s of each other,
+  so the benchmark is repeatable across training runs.
+
+```bash
+python scripts/push_bench.py runs/gpu1/policy_best.pkl runs/gpu2_robust/policy_best.pkl \
+    --labels standard robust-push --out results/push_bench
+```
+
 ### JAX vs MuJoCo Warp backend (same GPU, fans at max)
 
 | Parallel robots | JAX env steps/s | Warp env steps/s | Warp speedup |
