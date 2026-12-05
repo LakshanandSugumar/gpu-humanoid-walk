@@ -131,7 +131,7 @@ kick if the fall rate is at most 5 % for that kick and every smaller one.
 | latest Warp run | 0.5 m/s every 5 s | 0.75 m/s | 0.78 m/s | 57 % |
 
 - Training with stronger, more frequent pushes roughly **doubles** the kick the policy
-  can take, in every direction, with no loss in walking.
+  can take, in every direction.
 - Pushes from behind (0 deg) are the easiest for every policy; side and diagonal-front
   pushes are the weakest.
 - The two policies trained with the default pushes land within 0.1 m/s of each other,
