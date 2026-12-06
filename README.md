@@ -142,6 +142,16 @@ python scripts/push_bench.py runs/gpu1/policy_best.pkl runs/gpu2_robust/policy_b
     --labels standard robust-push --out results/push_bench
 ```
 
+**Side by side** ([media/push_side_by_side.mp4](media/push_side_by_side.mp4)): both policies walk at
+0.5 m/s from the same start and get the same 1.5 m/s sideways kick at t = 2 s. The standard policy
+falls (frame held and dimmed); the robust one keeps walking. This is one trial, picked as the first
+seed where the outcomes differed (seed 0: both stayed up). The fall rates above are the real comparison.
+
+```bash
+python scripts/push_video.py runs/gpu1/policy_best.pkl runs/gpu2_robust/policy_best.pkl \
+    --labels standard robust --kick 1.5 --dir 90 --search 20 --video media/push_side_by_side.mp4
+```
+
 ### JAX vs MuJoCo Warp backend (same GPU, fans at max)
 
 | Parallel robots | JAX env steps/s | Warp env steps/s | Warp speedup |
