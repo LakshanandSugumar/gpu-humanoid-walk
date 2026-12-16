@@ -58,22 +58,22 @@ def mlp_apply(params, x):
     return x @ params[-1]["w"] + params[-1]["b"]
 
 
-def init_params(rng, cfg: PPOConfig):
+def init_params(rng, cfg: PPOConfig, obs_size: int = OBS_SIZE):
     ka, kc = jax.random.split(rng)
     return {
-        "actor": mlp_init(ka, (OBS_SIZE, *cfg.hidden, ACT_SIZE), last_scale=0.01),
-        "critic": mlp_init(kc, (OBS_SIZE, *cfg.hidden, 1), last_scale=1.0),
+        "actor": mlp_init(ka, (obs_size, *cfg.hidden, ACT_SIZE), last_scale=0.01),
+        "critic": mlp_init(kc, (obs_size, *cfg.hidden, 1), last_scale=1.0),
         "log_std": jnp.full(ACT_SIZE, cfg.init_log_std, dtype=jnp.float32),
     }
 
 
 # --------------------------------------------------------- normalisation
-def norm_init():
-    return {"mean": jnp.zeros(OBS_SIZE), "var": jnp.ones(OBS_SIZE), "count": jnp.array(1e-4)}
+def norm_init(obs_size: int = OBS_SIZE):
+    return {"mean": jnp.zeros(obs_size), "var": jnp.ones(obs_size), "count": jnp.array(1e-4)}
 
 
 def norm_update(n, x):
-    x = x.reshape(-1, OBS_SIZE)
+    x = x.reshape(-1, x.shape[-1])
     b_mean, b_var, b_n = x.mean(0), x.var(0), x.shape[0]
     delta = b_mean - n["mean"]
     tot = n["count"] + b_n
@@ -117,9 +117,10 @@ def make_train(env: WalkEnv, cfg: PPOConfig):
 
     def init(rng) -> TrainState:
         kp, ke, rng = jax.random.split(rng, 3)
-        params = init_params(kp, cfg)
+        obs_size = getattr(env, "obs_size", OBS_SIZE)
+        params = init_params(kp, cfg, obs_size)
         env_state = reset_b(jax.random.split(ke, cfg.num_envs))
-        norm = norm_update(norm_init(), env_state.obs)
+        norm = norm_update(norm_init(obs_size), env_state.obs)
         return TrainState(params, tx.init(params), norm, env_state, rng)
 
     def rollout(ts: TrainState):
