@@ -51,6 +51,7 @@ def main():
     p.add_argument("--ckpt-every", type=int, default=50)
     p.add_argument("--push-vel", type=float, help="max random pelvis kick, m/s (default 0.5)")
     p.add_argument("--push-interval", type=int, help="control steps between kicks (default 250 = 5 s)")
+    p.add_argument("--init", type=Path, help="warm-start from a saved policy (same observation size)")
     p.add_argument("--terrain", action="store_true", help="rough-terrain curriculum (slopes, stairs, bumps, blocks)")
     a = p.parse_args()
 
@@ -84,7 +85,7 @@ def main():
         log_f.flush()
         print("  ".join(f"{k.split('/')[-1]}={stats[k]:.4g}" for k in SHOW if k in stats), flush=True)
 
-    train(env, cfg, a.out, log=log, ckpt_every=a.ckpt_every)
+    train(env, cfg, a.out, log=log, ckpt_every=a.ckpt_every, init_policy=a.init)
     print(f"done -> {a.out}")
 
 

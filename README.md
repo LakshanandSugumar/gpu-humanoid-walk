@@ -36,6 +36,10 @@ scripts/play.py     run a policy: video (--video), live window (--viewer), scrip
 scripts/bench.py    simulation throughput vs number of parallel envs
 scripts/plot.py     learning curves from a run's log.csv
 scripts/setup_fedora.sh   NVIDIA driver + CUDA JAX setup on Fedora
+gpuwalk/terrain.py        procedural curriculum heightfield (rough, slopes, stairs, blocks) + JAX height sampling
+gpuwalk/terrain_env.py    rough-terrain environment: height scan, terrain-relative rewards, level curriculum
+scripts/terrain_eval.py   fall rate and distance on every terrain type and level
+scripts/terrain_video.py  one clip per terrain type
 tests/              model, maths, batched stepping, auto-reset, one PPO update
 ```
 
@@ -67,6 +71,10 @@ python scripts/train.py --preset gpu-small # 2048 envs, for 6-8 GB laptop GPUs
 python scripts/plot.py runs/<run>
 python scripts/play.py runs/<run>/policy_best.pkl --tour --video media/tour.mp4
 python scripts/play.py runs/<run>/policy_best.pkl --vx 0.8 --viewer
+# rough terrain (Warp backend)
+python scripts/train.py --preset terrain --num-envs 2048 --total-steps 4e8 --impl warp --terrain
+python scripts/terrain_eval.py results/terrain_policy.pkl
+python scripts/terrain_video.py results/terrain_policy.pkl --levels 5,7,4,1,6
 ```
 
 `--impl warp` selects the MuJoCo Warp backend (NVIDIA Warp kernels). On the G14 it is
@@ -151,6 +159,45 @@ seed where the outcomes differed (seed 0: both stayed up). The fall rates above 
 python scripts/push_video.py runs/gpu1/policy_best.pkl runs/gpu2_robust/policy_best.pkl \
     --labels standard robust --kick 1.5 --dir 90 --search 20 --video media/push_side_by_side.mp4
 ```
+
+### Rough terrain: slopes, stairs, bumps and blocks
+
+`python scripts/train.py --terrain` swaps the flat floor for one 92 m x 52 m heightfield laid out as a curriculum grid. There are 10 difficulty levels along x and 5 terrain types along y, on 8 m tiles:
+
+| Type | Level 0 to level 9 |
+| --- | --- |
+| Rough | random 10 cm bumps, 0.5 to 6 cm high |
+| Slope | pyramid, robot starts on top; 3 to 20 deg |
+| Stairs down | stair pyramid, robot starts on top; risers 2 to 14 cm, 0.35 m treads |
+| Stairs up | stair pit, robot starts at the bottom; same risers |
+| Blocks | random flat blocks, ±1 to ±10 cm |
+
+![terrain](media/terrain.gif)
+
+Full video: [media/terrain.mp4](media/terrain.mp4)
+
+The policy also gets a 9 x 5 height scan around the robot, 1.2 m by 0.6 m in the yaw frame, so the observation grows to 95 values. Foot clearance, foot contact, pelvis height and the fall check are all measured from the terrain under the robot. Each robot has a level. It moves up after an episode without a fall in which it walked at least 70 % of the path its commands asked for. It moves down if it falls or walks less than 40 %. Robots that clear level 9 restart at a random level.
+
+**Result** (`results/terrain_eval/`): 40 robots per tile, 2,000 in total, walking forward at 0.6 m/s for 12 s from the tile centre in a random direction, with no pushes and no noise.
+
+![fall rate](results/terrain_eval/fall_rate.png)
+
+| Terrain | Handles (fall rate ≤ 12 %) | Breaks down |
+| --- | --- | --- |
+| Slope | up to 18 deg | 35 % falls at 20 deg |
+| Blocks | up to ±7 cm | 50 % at ±9 cm |
+| Rough | up to 3.6 cm | 72 % at 4.8 cm |
+| Stairs down | up to 7.3 cm risers | 48 % at 10 cm |
+| Stairs up | **only 2 to 3 cm risers** | see below |
+
+Stairs up are the open problem. The fall rate there looks low, but from level 2 up the robot walks about 1 m and then stops at the first riser instead of climbing. It has learned to stand still rather than fall. Fixing this probably needs a foot-clearance term tied to the height scan and a level-up rule specific to the stairs tiles. That is the next run.
+
+**Two things the twin had to get right first:**
+
+1. **Box feet on a heightfield.** The first 400M-step run stayed at level 0, with two-thirds of episodes ending in a fall. To isolate the cause, the existing flat-ground policy (0 % falls on a plane) was run on a heightfield set completely flat: 64 % fell. Box-on-heightfield contacts in MJX behave differently from box-on-plane contacts. With each sole's collision replaced by four 1.5 cm spheres at its corners (same mass, same visual box), the flat policy falls 0 % on both the plane and the flat heightfield, and simulation is 60 % faster (123k to 198k steps/s).
+2. **Turning commands and the curriculum.** The second run walked well (10 % falls) but its level never passed 0.2. The level-up rule compared straight-line displacement with the commanded distance, and a yaw command walks a curve, so displacement undercounted. Measuring the path length fixed it: the third run, warm-started from the second (`--init`), climbed to an average level of 6 within 150M steps.
+
+Training: Warp backend, 2,048 robots, 400M steps (run 2) + 300M (run 3), 34 + 27 minutes on the RTX 4070 Laptop. Log: `results/terrain3_log.csv`, policy: `results/terrain_policy.pkl`.
 
 ### JAX vs MuJoCo Warp backend (same GPU, fans at max)
 

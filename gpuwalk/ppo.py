@@ -217,10 +217,15 @@ def load_policy(path: Path):
 
 
 def train(env: WalkEnv, cfg: PPOConfig, out_dir: Path,
-          log: Callable[[dict], None] = print, ckpt_every: int = 50):
+          log: Callable[[dict], None] = print, ckpt_every: int = 50, init_policy: Path | None = None):
     init, update = make_train(env, cfg)
     t0 = time.time()
     ts = init(jax.random.PRNGKey(cfg.seed))
+    if init_policy is not None:   # warm start: weights and observation statistics, fresh optimiser
+        blob = load_policy(init_policy)
+        params = jax.tree.map(jnp.asarray, blob["params"])
+        tx = optax.chain(optax.clip_by_global_norm(cfg.max_grad_norm), optax.adam(cfg.lr))
+        ts = TrainState(params, tx.init(params), jax.tree.map(jnp.asarray, blob["norm"]), ts.env_state, ts.rng)
     steps_per_iter = cfg.num_envs * cfg.unroll
     iters = max(1, cfg.total_steps // steps_per_iter)
     best = -np.inf

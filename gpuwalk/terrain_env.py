@@ -9,8 +9,8 @@ Same robot, actions and reward structure as `env.WalkEnv`, with four changes:
 * every height-dependent term (foot clearance, foot contact, pelvis height,
   the fall check) is measured from the terrain under the robot, not from z=0;
 * each robot has a terrain level. At every reset it moves up a level if it
-  walked at least 70 % of the distance its commands asked for without falling,
-  and down a level if it fell or covered less than 40 %. Robots that clear the
+  walked (path length) at least 70 % of the distance its commands asked for
+  without falling, and down a level if it fell or covered less than 40 %. Robots that clear the
   hardest level are sent back to a random level, so the top does not collapse
   into one tile.
 """
@@ -181,7 +181,7 @@ class TerrainWalkEnv(WalkEnv):
                   feet_pos=feet, metrics=metrics)
         return TState(**{f.name: getattr(s, f.name) for f in dataclasses.fields(State)},
                       level=level.astype(jnp.int32), ttype=ttype.astype(jnp.int32),
-                      spawn=qpos[:2], cmd_dist=zero)
+                      spawn=qpos[:2], cmd_dist=zero, path=zero)
 
     def _rewards_t(self, s, data, act, feet_pos):
         c = self.cfg
@@ -246,12 +246,13 @@ class TerrainWalkEnv(WalkEnv):
         resample = (step % c.cmd_resample_steps) == 0
         cmd = jnp.where(resample, self._sample_cmd(k_cmd), s.cmd)
         cmd_dist = s.cmd_dist + jnp.linalg.norm(s.cmd[:2]) * self.dt
+        # path length actually walked (a turning command walks a curve, so displacement would undercount)
+        path = s.path + jnp.linalg.norm(data.qvel[:2]) * self.dt
         obs = self._obs_t(data, cmd, act, phase, k_obs)
 
         # curriculum (used only if this env resets now)
-        dist = jnp.linalg.norm(data.qpos[:2] - s.spawn)
-        up = (~terminated) & (dist >= c.level_up * cmd_dist)
-        down = terminated | (dist < c.level_down * cmd_dist)
+        up = (~terminated) & (path >= c.level_up * cmd_dist)
+        down = terminated | (path < c.level_down * cmd_dist)
         new_level = jnp.clip(s.level + up.astype(jnp.int32) - (down & ~up).astype(jnp.int32), 0, terrain.LEVELS - 1)
         k_top, k_reset = jax.random.split(k_reset)
         cleared_top = up & (s.level == terrain.LEVELS - 1)
@@ -263,7 +264,7 @@ class TerrainWalkEnv(WalkEnv):
         nxt = TState(data=data, obs=obs, final_obs=obs, reward=reward,
                      done=done.astype(jnp.float32), terminated=terminated.astype(jnp.float32),
                      rng=rng, cmd=cmd, last_act=act, phase=phase, step=step, feet_pos=feet_pos,
-                     metrics=metrics, level=s.level, ttype=s.ttype, spawn=s.spawn, cmd_dist=cmd_dist)
+                     metrics=metrics, level=s.level, ttype=s.ttype, spawn=s.spawn, cmd_dist=cmd_dist, path=path)
         fresh = self.reset(k_reset, forward=False, template=data, level=new_level)
         fresh = dataclasses.replace(fresh, final_obs=obs, reward=reward, done=nxt.done,
                                     terminated=nxt.terminated, metrics=metrics)
@@ -280,3 +281,4 @@ class TState(State):
     ttype: jax.Array = None
     spawn: jax.Array = None
     cmd_dist: jax.Array = None
+    path: jax.Array = None
