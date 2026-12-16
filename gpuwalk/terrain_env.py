@@ -45,9 +45,31 @@ class TerrainConfig(EnvConfig):
     fixed_type: int = -1          # >= 0: always this terrain type
 
 
-def terrain_mjcf(nrow, ncol) -> str:
+def sphere_feet(xml: str) -> str:
+    """Sole boxes keep their mass and look but stop colliding; four small spheres
+    at the sole corners collide instead. Box-on-heightfield contacts in MJX are
+    much less stable than sphere-on-heightfield ones (see README)."""
+    r = 0.015
+    x0, x1 = robot.FOOT_X[0] + r, robot.FOOT_X[1] - r
+    y = robot.FOOT_Y - r
+    z = -robot.ANKLE_H + r
+    for s in ("l", "r"):
+        old = f'<geom name="{s}_sole" type="box"'
+        i = xml.index(old)
+        j = xml.index("/>", i) + 2
+        box = xml[i:j].replace('contype="1" conaffinity="1"', 'contype="0" conaffinity="0"')
+        spheres = "".join(f'<geom name="{s}_toe{k}" type="sphere" size="{r}" pos="{px} {py} {z}" mass="0" '
+                          f'contype="1" conaffinity="1" rgba="0.12 0.12 0.14 1"/>'
+                          for k, (px, py) in enumerate([(x0, -y), (x0, y), (x1, -y), (x1, y)]))
+        xml = xml[:i] + box + spheres + xml[j:]
+    return xml
+
+
+def terrain_mjcf(nrow, ncol, spheres: bool = True) -> str:
     asset, geom = terrain.hfield_xml(nrow, ncol)
     xml = robot.mjcf()
+    if spheres:
+        xml = sphere_feet(xml)
     xml = xml.replace('<geom name="floor" type="plane" size="0 0 0.1" material="grid" contype="1" conaffinity="1"/>', geom)
     xml = xml.replace("</asset>", '<texture name="tgrid" type="2d" builtin="checker" rgb1="0.42 0.44 0.47" '
                       'rgb2="0.36 0.38 0.41" width="512" height="512"/><material name="terrain" texture="tgrid" '
@@ -118,7 +140,7 @@ class TerrainWalkEnv(WalkEnv):
         return jnp.concatenate([self._obs(data, cmd, last_act, phase, k1), 5.0 * self.scan(data, k2)])
 
     # ------------------------------------------------------------ api
-    def reset(self, rng, forward=True, template=None, level=None, ttype=None):
+    def reset(self, rng, forward=True, template=None, level=None, ttype=None, yaw=None):
         c = self.cfg
         k_q, k_v, k_cmd, k_ph, k_obs, k_lv, k_ty, k_pos, k_yaw, rng = jax.random.split(rng, 10)
         if level is None:
@@ -130,7 +152,8 @@ class TerrainWalkEnv(WalkEnv):
         if c.fixed_type >= 0:
             ttype = jnp.asarray(c.fixed_type)
         xy = jnp.array([self.centers_x[level], self.centers_y[ttype]]) + jax.random.uniform(k_pos, (2,), minval=-0.3, maxval=0.3)
-        yaw = jax.random.uniform(k_yaw, minval=-jnp.pi, maxval=jnp.pi)
+        if yaw is None:
+            yaw = jax.random.uniform(k_yaw, minval=-jnp.pi, maxval=jnp.pi)
         quat = jnp.array([jnp.cos(yaw / 2), 0.0, 0.0, jnp.sin(yaw / 2)])
         z = self.h_nom + jnp.max(self.ground(xy[0] + jnp.array([-0.2, 0.2, 0.0, 0.0]),
                                              xy[1] + jnp.array([0.0, 0.0, -0.2, 0.2]))) + 0.02
