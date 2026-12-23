@@ -1,0 +1,408 @@
+{
+  "policy": "runs/stairs_clear1/policy_last.pkl",
+  "vx": 0.6,
+  "seconds": 12.0,
+  "robots_per_tile": 40,
+  "rows": [
+    {
+      "terrain": "rough",
+      "level": 0,
+      "difficulty": "0.5 cm",
+      "fall_pct": 5.0,
+      "mean_dist_m": 5.868375841528177,
+      "mean_height_change_m": 0.02160281836986542
+    },
+    {
+      "terrain": "rough",
+      "level": 1,
+      "difficulty": "1.1 cm",
+      "fall_pct": 7.5,
+      "mean_dist_m": 5.909809141233564,
+      "mean_height_change_m": 0.024729010462760926
+    },
+    {
+      "terrain": "rough",
+      "level": 2,
+      "difficulty": "1.7 cm",
+      "fall_pct": 12.5,
+      "mean_dist_m": 5.604632225632668,
+      "mean_height_change_m": 0.03255606591701508
+    },
+    {
+      "terrain": "rough",
+      "level": 3,
+      "difficulty": "2.3 cm",
+      "fall_pct": 20.0,
+      "mean_dist_m": 4.870876774564385,
+      "mean_height_change_m": 0.033894219994544984
+    },
+    {
+      "terrain": "rough",
+      "level": 4,
+      "difficulty": "2.9 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 5.64486722946167,
+      "mean_height_change_m": 0.0390093594789505
+    },
+    {
+      "terrain": "rough",
+      "level": 5,
+      "difficulty": "3.6 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 5.463858735561371,
+      "mean_height_change_m": 0.048025396466255185
+    },
+    {
+      "terrain": "rough",
+      "level": 6,
+      "difficulty": "4.2 cm",
+      "fall_pct": 20.0,
+      "mean_dist_m": 4.605654177069664,
+      "mean_height_change_m": 0.054668235778808597
+    },
+    {
+      "terrain": "rough",
+      "level": 7,
+      "difficulty": "4.8 cm",
+      "fall_pct": 72.5,
+      "mean_dist_m": 3.26502679400146,
+      "mean_height_change_m": 0.06193607747554779
+    },
+    {
+      "terrain": "rough",
+      "level": 8,
+      "difficulty": "5.4 cm",
+      "fall_pct": 82.5,
+      "mean_dist_m": 2.4857079334557057,
+      "mean_height_change_m": 0.06144657433032989
+    },
+    {
+      "terrain": "rough",
+      "level": 9,
+      "difficulty": "6.0 cm",
+      "fall_pct": 97.5,
+      "mean_dist_m": 1.2766094282269478,
+      "mean_height_change_m": 0.0741425484418869
+    },
+    {
+      "terrain": "slope",
+      "level": 0,
+      "difficulty": "3 deg",
+      "fall_pct": 2.5,
+      "mean_dist_m": 6.396592152118683,
+      "mean_height_change_m": 0.1671031206846237
+    },
+    {
+      "terrain": "slope",
+      "level": 1,
+      "difficulty": "5 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.7278852462768555,
+      "mean_height_change_m": 0.2792715847492218
+    },
+    {
+      "terrain": "slope",
+      "level": 2,
+      "difficulty": "7 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.703465473651886,
+      "mean_height_change_m": 0.3900907725095749
+    },
+    {
+      "terrain": "slope",
+      "level": 3,
+      "difficulty": "9 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.71472001671791,
+      "mean_height_change_m": 0.4979556888341904
+    },
+    {
+      "terrain": "slope",
+      "level": 4,
+      "difficulty": "11 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 6.072424197196961,
+      "mean_height_change_m": 0.6114267319440841
+    },
+    {
+      "terrain": "slope",
+      "level": 5,
+      "difficulty": "12 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.651961570978164,
+      "mean_height_change_m": 0.7226363271474838
+    },
+    {
+      "terrain": "slope",
+      "level": 6,
+      "difficulty": "14 deg",
+      "fall_pct": 0.0,
+      "mean_dist_m": 4.96759642958641,
+      "mean_height_change_m": 0.835604402422905
+    },
+    {
+      "terrain": "slope",
+      "level": 7,
+      "difficulty": "16 deg",
+      "fall_pct": 7.5,
+      "mean_dist_m": 4.693089818954467,
+      "mean_height_change_m": 0.9097103983163833
+    },
+    {
+      "terrain": "slope",
+      "level": 8,
+      "difficulty": "18 deg",
+      "fall_pct": 12.5,
+      "mean_dist_m": 4.28296160697937,
+      "mean_height_change_m": 0.9374561578035354
+    },
+    {
+      "terrain": "slope",
+      "level": 9,
+      "difficulty": "20 deg",
+      "fall_pct": 20.0,
+      "mean_dist_m": 3.916372525691986,
+      "mean_height_change_m": 0.8833093404769897
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 0,
+      "difficulty": "2.0 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 6.36977801322937,
+      "mean_height_change_m": 0.17749324738979338
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 1,
+      "difficulty": "3.3 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.960426843166351,
+      "mean_height_change_m": 0.29856675267219546
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 2,
+      "difficulty": "4.7 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.572157019376755,
+      "mean_height_change_m": 0.4016666203737259
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 3,
+      "difficulty": "6.0 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.635656833648682,
+      "mean_height_change_m": 0.5139550715684891
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 4,
+      "difficulty": "7.3 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.520628595352173,
+      "mean_height_change_m": 0.6211666643619538
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 5,
+      "difficulty": "8.7 cm",
+      "fall_pct": 12.5,
+      "mean_dist_m": 4.937681257724762,
+      "mean_height_change_m": 0.6936078131198883
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 6,
+      "difficulty": "10.0 cm",
+      "fall_pct": 25.0,
+      "mean_dist_m": 4.457495564222336,
+      "mean_height_change_m": 0.7447986453771591
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 7,
+      "difficulty": "11.3 cm",
+      "fall_pct": 50.0,
+      "mean_dist_m": 3.88850893676281,
+      "mean_height_change_m": 0.7536668866872788
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 8,
+      "difficulty": "12.7 cm",
+      "fall_pct": 72.5,
+      "mean_dist_m": 3.486039474606514,
+      "mean_height_change_m": 0.7548228919506073
+    },
+    {
+      "terrain": "stairs_dn",
+      "level": 9,
+      "difficulty": "14.0 cm",
+      "fall_pct": 80.0,
+      "mean_dist_m": 2.551884287595749,
+      "mean_height_change_m": 0.5094521045684814
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 0,
+      "difficulty": "2.0 cm",
+      "fall_pct": 10.0,
+      "mean_dist_m": 4.232812178134918,
+      "mean_height_change_m": 0.14571040570735933
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 1,
+      "difficulty": "3.3 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 2.6167872726917265,
+      "mean_height_change_m": 0.13224044144153596
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 2,
+      "difficulty": "4.7 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 1.3568140029907227,
+      "mean_height_change_m": 0.07126169800758361
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 3,
+      "difficulty": "6.0 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 1.0413468867540359,
+      "mean_height_change_m": 0.023968875408172607
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 4,
+      "difficulty": "7.3 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 0.9313785508275032,
+      "mean_height_change_m": 0.002598807215690613
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 5,
+      "difficulty": "8.7 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 0.9531136646866798,
+      "mean_height_change_m": 0.00433349609375
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 6,
+      "difficulty": "10.0 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 0.859192144870758,
+      "mean_height_change_m": 0.0025001227855682372
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 7,
+      "difficulty": "11.3 cm",
+      "fall_pct": 7.5,
+      "mean_dist_m": 0.843206979893148,
+      "mean_height_change_m": 1.5497207641601563e-07
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 8,
+      "difficulty": "12.7 cm",
+      "fall_pct": 5.0,
+      "mean_dist_m": 0.847881942242384,
+      "mean_height_change_m": 1.2516975402832032e-07
+    },
+    {
+      "terrain": "stairs_up",
+      "level": 9,
+      "difficulty": "14.0 cm",
+      "fall_pct": 17.5,
+      "mean_dist_m": 0.8371667370200158,
+      "mean_height_change_m": 0.003500133752822876
+    },
+    {
+      "terrain": "blocks",
+      "level": 0,
+      "difficulty": "+-1 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 6.168239472433925,
+      "mean_height_change_m": 0.02197524905204773
+    },
+    {
+      "terrain": "blocks",
+      "level": 1,
+      "difficulty": "+-2 cm",
+      "fall_pct": 5.0,
+      "mean_dist_m": 6.057415324822069,
+      "mean_height_change_m": 0.04529176354408264
+    },
+    {
+      "terrain": "blocks",
+      "level": 2,
+      "difficulty": "+-3 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 6.214297139644623,
+      "mean_height_change_m": 0.07982806265354156
+    },
+    {
+      "terrain": "blocks",
+      "level": 3,
+      "difficulty": "+-4 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 6.1938087940216064,
+      "mean_height_change_m": 0.0748276174068451
+    },
+    {
+      "terrain": "blocks",
+      "level": 4,
+      "difficulty": "+-5 cm",
+      "fall_pct": 2.5,
+      "mean_dist_m": 6.152969539165497,
+      "mean_height_change_m": 0.07939294874668121
+    },
+    {
+      "terrain": "blocks",
+      "level": 5,
+      "difficulty": "+-6 cm",
+      "fall_pct": 0.0,
+      "mean_dist_m": 5.637512856721878,
+      "mean_height_change_m": 0.10773389637470246
+    },
+    {
+      "terrain": "blocks",
+      "level": 6,
+      "difficulty": "+-7 cm",
+      "fall_pct": 5.0,
+      "mean_dist_m": 5.615000259876251,
+      "mean_height_change_m": 0.06336975991725921
+    },
+    {
+      "terrain": "blocks",
+      "level": 7,
+      "difficulty": "+-8 cm",
+      "fall_pct": 37.5,
+      "mean_dist_m": 3.553009384870529,
+      "mean_height_change_m": 0.06355986893177032
+    },
+    {
+      "terrain": "blocks",
+      "level": 8,
+      "difficulty": "+-9 cm",
+      "fall_pct": 62.5,
+      "mean_dist_m": 3.25161567684263,
+      "mean_height_change_m": 0.07214955985546112
+    },
+    {
+      "terrain": "blocks",
+      "level": 9,
+      "difficulty": "+-10 cm",
+      "fall_pct": 67.5,
+      "mean_dist_m": 3.4648271813988685,
+      "mean_height_change_m": 0.07344651818275452
+    }
+  ]
+}
