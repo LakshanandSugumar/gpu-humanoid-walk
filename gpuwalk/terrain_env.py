@@ -38,6 +38,7 @@ OBS_SIZE = 50 + N_SCAN
 class TerrainConfig(EnvConfig):
     start_level_max: int = 3
     level_up: float = 0.7
+    clear_ahead: float = 0.15     # m, swing-clearance lookahead (stairs: 0.35 m treads)
     level_down: float = 0.4
     terrain_seed: int = 0
     scan_noise: float = 0.02
@@ -197,6 +198,14 @@ class TerrainWalkEnv(WalkEnv):
         g_feet = self.ground(feet_pos[:, 0], feet_pos[:, 1])
         feet_z = feet_pos[:, 2] - g_feet
         contact = feet_z < 0.02
+        # Swing clearance looks ahead: the target height is measured from the higher of the ground
+        # under the foot and the ground c.clear_ahead metres in front of it (heading direction), so
+        # a swing foot in front of a riser is asked to lift over the step instead of into it.
+        fwd = _quat_rotate(quat, jnp.array([1.0, 0.0, 0.0]))
+        hx, hy = fwd[0], fwd[1]
+        hn = jnp.sqrt(hx ** 2 + hy ** 2) + 1e-6
+        g_ahead = self.ground(feet_pos[:, 0] + c.clear_ahead * hx / hn, feet_pos[:, 1] + c.clear_ahead * hy / hn)
+        feet_z_clear = feet_pos[:, 2] - jnp.maximum(g_feet, g_ahead)
         feet_vel = (feet_pos - s.feet_pos) / self.dt
         moving = jnp.linalg.norm(s.cmd) > 0.05
         g_pelvis = jnp.mean(g_feet)
@@ -212,7 +221,7 @@ class TerrainWalkEnv(WalkEnv):
             joint_vel=jnp.sum(data.qvel[6:] ** 2),
             hip_pose=jnp.sum(jq[self.hip_idx] ** 2),
             contact_match=jnp.where(moving, jnp.mean(contact == stance), jnp.mean(contact)),
-            swing_height=jnp.where(moving, jnp.sum((feet_z - z_target) ** 2 * ~stance), 0.0),
+            swing_height=jnp.where(moving, jnp.sum((feet_z_clear - z_target) ** 2 * ~stance), 0.0),
             feet_slip=jnp.sum(jnp.sum(feet_vel[:, :2] ** 2, axis=1) * contact),
             alive=jnp.ones(()),
         )
