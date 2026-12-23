@@ -40,6 +40,7 @@ gpuwalk/terrain.py        procedural curriculum heightfield (rough, slopes, stai
 gpuwalk/terrain_env.py    rough-terrain environment: height scan, terrain-relative rewards, level curriculum
 scripts/terrain_eval.py   fall rate and distance on every terrain type and level
 scripts/terrain_video.py  one clip per terrain type
+scripts/crowd.py          2,048 independent simulations of one policy rendered in a single scene
 tests/              model, maths, batched stepping, auto-reset, one PPO update
 ```
 
@@ -75,6 +76,8 @@ python scripts/play.py runs/<run>/policy_best.pkl --vx 0.8 --viewer
 python scripts/train.py --preset terrain --num-envs 2048 --total-steps 4e8 --impl warp --terrain
 python scripts/terrain_eval.py results/terrain_policy.pkl
 python scripts/terrain_video.py results/terrain_policy.pkl --levels 5,7,4,1,6
+# 2,048 robots in one video (policy from the push-trained run)
+python scripts/crowd.py runs/gpu2_robust/policy_best.pkl --num 2048 --video media/crowd_2048.mp4
 ```
 
 `--impl warp` selects the MuJoCo Warp backend (NVIDIA Warp kernels). On the G14 it is
@@ -121,6 +124,32 @@ physics steps = 20 ms of robot time):
 | 1,024 | 99,205 | 496,027 | 1,984 |
 | 4,096 | 121,089 | 605,443 | 2,422 |
 | 8,192 | 107,975 | 539,877 | 2,160 |
+
+### 2,048 robots walking together
+
+[![2,048 independent simulations of the push-trained policy](media/crowd_2048.jpg)](media/crowd_2048.mp4)
+
+[Video (20 s, 1080p)](media/crowd_2048.mp4). Every robot is its own MJX simulation of the
+push-trained policy (run 2): its own random initial joint angles and velocities, its own gait
+phase and, for the last 8 s, its own command. All 2,048 are stepped together with `jax.vmap`
+on the RTX 4070 laptop GPU; they do not interact. For the video, each robot's pose is shifted
+onto a 32 x 64 grid (2.6 m by 2.2 m spacing) and drawn into one MuJoCo scene, so where robots
+overlap late in the clip they are passing through each other's space, not colliding.
+
+| Time | Command | Falls |
+|---|---|---|
+| 0-6 s | stand still | 0 |
+| 6-12 s | everyone walks forward at 0.8 m/s | 0 |
+| 12-20 s | each robot: random forward/backward speed (-0.4 to 1.0 m/s), sidestep (±0.3 m/s) and turn rate (±0.8 rad/s) | 4 |
+
+4 of 2,048 robots fell (0.2 %), all in the random-command segment; they are frozen where they
+fell and drawn in red. No pushes and no observation noise. Simulating 2,048 robots for 20 s
+(1,000 control steps, 5,000 physics steps each) took 25.9 s on the GPU with the JAX backend;
+drawing the 600 frames took another 66 s.
+
+```bash
+python scripts/crowd.py runs/gpu2_robust/policy_best.pkl --num 2048 --video media/crowd_2048.mp4
+```
 
 ### Push-recovery benchmark
 

@@ -1,0 +1,19 @@
+{
+  "robots": 2048,
+  "grid": "32 x 64",
+  "seconds": 20.0,
+  "control_steps": 1000,
+  "impl": "jax",
+  "device": "cuda:0",
+  "sim_seconds": 25.9,
+  "render_seconds": 65.5,
+  "fell": 4,
+  "fell_by_phase": {
+    "standing still": 0,
+    "all walk forward at 0.8 m/s": 0,
+    "each robot follows its own random command": 4
+  },
+  "video": "media/crowd_2048.mp4",
+  "video_bytes": 8374788,
+  "crf": 27
+}
